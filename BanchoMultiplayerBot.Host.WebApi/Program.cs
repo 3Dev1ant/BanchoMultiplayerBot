@@ -132,4 +132,58 @@ app.MapHub<LobbyEventHub>("/hubs/lobby");
 // Applies a Prometheus metrics endpoint
 app.UseMetricServer("/api/statistics/metrics");
 
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    ServeUnknownFileTypes = true
+});
+
+app.MapGet("/api/behavior/{lobbyId:int}/{name}", async (int lobbyId, string name) =>
+{
+    await using var db = new BotDbContext();
+    var configName = name + "Config";
+    var entry = await db.LobbyBehaviorConfig.FirstOrDefaultAsync(x => x.LobbyConfigurationId == lobbyId && x.BehaviorName == configName);
+    return Results.Content(entry?.Data ?? "{}", "application/json");
+});
+
+app.MapPost("/api/behavior/{lobbyId:int}/{name}", async (int lobbyId, string name, HttpRequest request) =>
+{
+    using var reader = new StreamReader(request.Body);
+    var json = await reader.ReadToEndAsync();
+
+    await using var db = new BotDbContext();
+    var configName = name + "Config";
+    var entry = await db.LobbyBehaviorConfig.FirstOrDefaultAsync(x => x.LobbyConfigurationId == lobbyId && x.BehaviorName == configName);
+
+    if (entry == null)
+    {
+        db.LobbyBehaviorConfig.Add(new BanchoMultiplayerBot.Database.Models.LobbyBehaviorConfig
+        {
+            LobbyConfigurationId = lobbyId,
+            BehaviorName = configName,
+            Data = json
+        });
+    }
+    else
+    {
+        entry.Data = json;
+    }
+
+    await db.SaveChangesAsync();
+    return Results.Ok();
+});
+
+app.MapFallback(context =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return Task.CompletedTask;
+    }
+
+    context.Response.ContentType = "text/html";
+    return context.Response.SendFileAsync(Path.Combine(app.Environment.WebRootPath, "index.html"));
+});
+
+
 await app.RunAsync();
