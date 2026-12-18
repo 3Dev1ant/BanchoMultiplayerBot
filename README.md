@@ -66,11 +66,14 @@ Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot](https://githu
 
 ---
 
-### Build from Source
+---
+
+## Build from Source
 
 If you want to compile the project from scratch, note that `BanchoMultiplayerBot` references local builds of forked dependencies (`..\..\forks\...`).
 
-#### 1. Folder Structure & Dependencies
+### 1. Folder Structure & Dependencies
+
 Create a working directory (e.g. `Projects\`) with a `forks\` subfolder alongside the main repositories:
 
 ```text
@@ -80,41 +83,60 @@ Projects/
 │   └── BanchoSharp/
 ├── BanchoMultiplayerBot/
 └── BanchoMultiplayerBot.Web/
+```
 
-1.1 Clone and build osu.NET (master branch, net9.0):
-   mkdir forks && cd forks
-   git clone https://github.com
-   dotnet build .\osu.NET\osu.NET\osu.NET.csproj -c Release -f net9.0
+#### 1.1 Clone and build `osu.NET` (`master` branch, `net9.0`)
 
-1.2 Clone and build BanchoSharp (bancho-multiplayer-bot branch, net8.0):
-Important: You must switch to the bancho-multiplayer-bot branch (which adds TcpClient support) and set <TargetFramework>net8.0</TargetFramework> in BanchoSharp.csproj before building.
-   git clone https://github.com
-   cd BanchoSharp
-   git checkout bancho-multiplayer-bot
-   (Get-Content .\BanchoSharp\BanchoSharp.csproj) -replace 'net6.0', 'net8.0' | Set-Content .\BanchoSharp\BanchoSharp.csproj
-   dotnet build .\BanchoSharp\BanchoSharp.csproj -c Release
+```powershell
+mkdir forks && cd forks
+git clone https://github.com
+dotnet build .\osu.NET\osu.NET\osu.NET.csproj -c Release -f net9.0
+```
 
-2. Build Backend (BanchoMultiplayerBot.Host.WebApi)
-   cd ..\..\BanchoMultiplayerBot
-   dotnet publish .\BanchoMultiplayerBot.Host.WebApi\BanchoMultiplayerBot.Host.WebApi.csproj -c Release -o ".\ReleaseBuild"
+#### 1.2 Clone and build `BanchoSharp` (`bancho-multiplayer-bot` branch, `net8.0`)
 
-3. Build Frontend (BanchoMultiplayerBot.Web) & Bundle
+> **Important:** You must switch to the `bancho-multiplayer-bot` branch (which adds `TcpClient` support) and set `<TargetFramework>net8.0</TargetFramework>` in `BanchoSharp.csproj` before building.
 
-   Install the WebAssembly workload (once):
-      dotnet workload install wasm-tools
+```powershell
+git clone https://github.com
+cd BanchoSharp
+git checkout bancho-multiplayer-bot
+(Get-Content .\BanchoSharp\BanchoSharp.csproj) -replace 'net6.0', 'net8.0' | Set-Content .\BanchoSharp\BanchoSharp.csproj
+dotnet build .\BanchoSharp\BanchoSharp.csproj -c Release
+```
 
-   Publish the frontend and copy its wwwroot into the backend folder:
-      cd ..\BanchoMultiplayerBot.Web
-      dotnet publish .\BanchoMultiplayerBot.Web\BanchoMultiplayerBot.Web.csproj -c Release -o ".\WebBuild"
-      
-      Copy-Item -Recurse -Force ".\WebBuild\wwwroot" "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot"
-      Set-Content "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json" '{"BackendUrl": "http://localhost:5000"}'
-      Remove-Item "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json.gz" -ErrorAction SilentlyContinue
-      Remove-Item "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json.br" -ErrorAction SilentlyContinue
+### 2. Build Backend (`BanchoMultiplayerBot.Host.WebApi`)
 
-4. Generate Database Migration Script
+```powershell
+cd ..\..\BanchoMultiplayerBot
+dotnet publish .\BanchoMultiplayerBot.Host.WebApi\BanchoMultiplayerBot.Host.WebApi.csproj -c Release -o ".\ReleaseBuild"
+```
 
-   cd ..\BanchoMultiplayerBot
-   dotnet tool install --global dotnet-ef --version 9.*
-   dotnet ef migrations script --project BanchoMultiplayerBot.Database --startup-project BanchoMultiplayerBot.Host.WebApi --output ".\ReleaseBuild\init_database.sql"
+### 3. Build Frontend (`BanchoMultiplayerBot.Web`) & Bundle
+
+1. Install the WebAssembly workload (once):
+
+```powershell
+dotnet workload install wasm-tools
+```
+
+2. Publish the frontend and copy its `wwwroot` into the backend folder:
+
+```powershell
+cd ..\BanchoMultiplayerBot.Web
+dotnet publish .\BanchoMultiplayerBot.Web\BanchoMultiplayerBot.Web.csproj -c Release -o ".\WebBuild"
+
+Copy-Item -Recurse -Force ".\WebBuild\wwwroot" "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot"
+Set-Content "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json" '{"BackendUrl": "http://localhost:5000"}'
+Remove-Item "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json.gz" -ErrorAction SilentlyContinue
+Remove-Item "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json.br" -ErrorAction SilentlyContinue
+```
+
+### 4. Generate Database Migration Script
+
+```powershell
+cd ..\BanchoMultiplayerBot
+dotnet tool install --global dotnet-ef --version 9.*
+dotnet ef migrations script --project BanchoMultiplayerBot.Database --startup-project BanchoMultiplayerBot.Host.WebApi --output ".\ReleaseBuild\init_database.sql"
+```
 
