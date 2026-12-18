@@ -25,7 +25,7 @@ in 2022 with other osu! bots, but wasn't happy with the features provided, thus 
 
 ## BanchoMultiplayerBot v2.0.0 (All-in-One Windows x64 Build)
 
-Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot](https://github.com) bundled with the [BanchoMultiplayerBot.Web](https://github.com) frontend into a single executable.
+Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot]([https://github.com](https://github.com/matte-ek/BanchoMultiplayerBot)) bundled with the [BanchoMultiplayerBot.Web]([https://github.com](https://github.com/matte-ek/BanchoMultiplayerBot.Web) frontend into a single executable.
 
 ### What's changed in this build:
 - **Single-process hosting:** The Blazor WebAssembly frontend is served directly by the backend on `http://localhost:5000` (no separate web server needed).
