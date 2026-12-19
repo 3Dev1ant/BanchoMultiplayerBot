@@ -25,7 +25,7 @@ in 2022 with other osu! bots, but wasn't happy with the features provided, thus 
 
 ## BanchoMultiplayerBot v2.0.0 (All-in-One Windows x64 Build)
 
-Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot]([https://github.com](https://github.com/matte-ek/BanchoMultiplayerBot)) bundled with the [BanchoMultiplayerBot.Web]([https://github.com](https://github.com/matte-ek/BanchoMultiplayerBot.Web) frontend into a single executable.
+Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot](https://github.com/matte-ek/BanchoMultiplayerBot) bundled with the [BanchoMultiplayerBot.Web](https://github.com/matte-ek/BanchoMultiplayerBot.Web) frontend into a single executable.
 
 ### What's changed in this build:
 - **Single-process hosting:** The Blazor WebAssembly frontend is served directly by the backend on `http://localhost:5000` (no separate web server needed).
@@ -35,7 +35,7 @@ Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot]([https://gith
 ---
 
 ### Requirements
-1. **Windows x64** with [.NET 9.0 ASP.NET Core Runtime](https://microsoft.com) installed.
+1. **Windows x64** with [.NET 9.0 ASP.NET Core Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/9.0) installed.
 2. **PostgreSQL** (with **pgAdmin 4** or `psql`).
 
 ---
@@ -47,7 +47,7 @@ Unofficial pre-compiled release of [matte-ek/BanchoMultiplayerBot]([https://gith
 2. Open **Query Tool** for the `banchobot` database, load `init_database.sql` from the archive, and execute it (`F5`) to create all required tables.
 
 #### 2. osu! API & IRC Credentials
-1. Go to your [osu! Account Settings](https://ppy.sh):
+1. Go to your [osu! Account Settings](https://osu.ppy.sh/home/account/edit):
    - Scroll to **Legacy IRC** and copy your IRC username and password.
    - Scroll to **OAuth** → click **New OAuth Application**, set **Application Callback URL** to:
      `http://localhost:5000/api/auth/osu-callback`
