@@ -85,7 +85,7 @@ Projects/
 └── BanchoMultiplayerBot.Web/
 ```
 
-#### 1.1 Clone and build `osu.NET` (`master` branch, `net9.0`)
+#### 1.1 Clone and build `osu.NET` from matte-ek's fork (`master` branch, `net9.0`)
 
 ```powershell
 mkdir forks && cd forks
@@ -93,7 +93,7 @@ git clone https://github.com/matte-ek/osu.NET.git
 dotnet build .\osu.NET\osu.NET\osu.NET.csproj -c Release -f net9.0
 ```
 
-#### 1.2 Clone and build `BanchoSharp` (`bancho-multiplayer-bot` branch, `net8.0`)
+#### 1.2 Clone and build `BanchoSharp` from matte-ek's fork (`bancho-multiplayer-bot` branch, `net8.0`)
 
 > **Important:** You must switch to the `bancho-multiplayer-bot` branch (which adds `TcpClient` support) and set `<TargetFramework>net8.0</TargetFramework>` in `BanchoSharp.csproj` before building.
 
