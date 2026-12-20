@@ -132,11 +132,22 @@ Remove-Item "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json.gz" -
 Remove-Item "..\BanchoMultiplayerBot\ReleaseBuild\wwwroot\appsettings.json.br" -ErrorAction SilentlyContinue
 ```
 
-### 4. Generate Database Migration Script
+### 4. Build Performance Points Service matte-ek's fork (`rosu-pp`)
+
+Requires [Rust](https://rustup.rs) installed:
+
+```powershell
+cd ..
+git clone https://github.com/matte-ek/performance-points-service
+cd performance-points-service
+cargo build --release
+Copy-Item ".\target\release\performance-points-service.exe" "..\BanchoMultiplayerBot\ReleaseBuild\performance-points-service.exe"
+```
+
+### 5. Generate Database Migration Script
 
 ```powershell
 cd ..\BanchoMultiplayerBot
 dotnet tool install --global dotnet-ef --version 9.*
 dotnet ef migrations script --project BanchoMultiplayerBot.Database --startup-project BanchoMultiplayerBot.Host.WebApi --output ".\ReleaseBuild\init_database.sql"
 ```
-
