@@ -85,17 +85,23 @@ public class AutoStartBehavior : IBehavior
         _autoStartTimer?.Stop();
     }
     
-    [BanchoEvent(BanchoEventType.AllPlayersReady)]
-    public async Task OnAllPlayersReady()
-    {
-        _autoStartTimer?.Stop();
-        
-        await _context.ExecuteCommandAsync<MatchStartCommand>();
-    }
+	[BanchoEvent(BanchoEventType.AllPlayersReady)]
+	public async Task OnAllPlayersReady()
+	{
+		if (!Config.AllPlayersReadyStart)
+		{
+			return;
+		}
+
+		_autoStartTimer?.Stop();
+
+		await _context.ExecuteCommandAsync<MatchStartCommand>();
+	}
     
     [BotEvent(BotEventType.BehaviourEvent, "MapManagerNewMap")]
     public void OnNewMap()
     {
+		if (Config.NewMapTimer <= 0) return;
         StartTimer(TimeSpan.FromSeconds(Config.NewMapTimer), false);
     }
     

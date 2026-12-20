@@ -35,6 +35,28 @@ AppDomain.CurrentDomain.UnhandledException += (_, args) =>
 
 var builder = WebApplication.CreateBuilder(args);
 
+var ppExePath = Path.Combine(AppContext.BaseDirectory, "performance-points-service.exe");
+System.Diagnostics.Process? ppProcess = null;
+
+if (File.Exists(ppExePath))
+{
+    ppProcess = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+    {
+        FileName = ppExePath,
+        WorkingDirectory = AppContext.BaseDirectory,
+        CreateNoWindow = true,
+        UseShellExecute = false
+    });
+
+    AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+    {
+        if (ppProcess is { HasExited: false })
+        {
+            ppProcess.Kill();
+        }
+    };
+}
+
 // As per the ConnectionString comment, but this is needed since the bot itself doesn't use DI
 BotDbContext.ConnectionString = builder.Configuration.GetConnectionString("Bot") ?? throw new InvalidOperationException("Database connection string not found.");
 

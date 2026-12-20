@@ -9,7 +9,7 @@ public class NotificationManager
 
     public NotificationManager(IBotConfiguration botConfiguration)
     {
-        if (botConfiguration.DiscordWebhookUrl != null)
+        if (!string.IsNullOrWhiteSpace(botConfiguration.DiscordWebhookUrl))
         {
             _notificationProviders.Add(new DiscordNotificationProvider(botConfiguration.DiscordWebhookUrl));
         }

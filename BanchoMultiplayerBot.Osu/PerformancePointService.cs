@@ -11,7 +11,7 @@ namespace BanchoMultiplayerBot.Osu;
 
 public class PerformancePointService(string? performancePointServiceUrl, string? beatmapCacheDirectory)
 {
-    public bool IsAvailable => performancePointServiceUrl != null;
+    public bool IsAvailable => !string.IsNullOrWhiteSpace(performancePointServiceUrl);
 
     private readonly HttpClient _httpClient = new();
 
@@ -22,6 +22,11 @@ public class PerformancePointService(string? performancePointServiceUrl, string?
     /// </summary>
     public async Task<BeatmapPerformanceInfo?> CalculatePerformancePoints(int beatmapId, int mods = 0, DateTimeOffset? lastUpdatedHint = null)
     {
+		if (string.IsNullOrWhiteSpace(performancePointServiceUrl))
+			{
+				return null;
+			}
+
         if (!await DownloadBeatmapFile(beatmapId, lastUpdatedHint))
         {
             return null;
@@ -39,7 +44,7 @@ public class PerformancePointService(string? performancePointServiceUrl, string?
                 Encoding.UTF8,
                 "application/json")
             };
-            
+
             var response = await _httpClient.SendAsync(message);
             if (!response.IsSuccessStatusCode)
             {
