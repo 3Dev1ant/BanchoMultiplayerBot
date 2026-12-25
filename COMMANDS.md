@@ -33,17 +33,18 @@ An osu! multiplayer bot that will maintain a queue and pass the host around ever
 
 ### Admin Commands
 
-| Command                       | Description                                                                                        |
-|-------------------------------|----------------------------------------------------------------------------------------------------|
-| !forceskip / !fs              | Will skip the current host, without any vote.                                                      |
-| !sethost / !sh \<name\>       | Sets a new host for the round, will also place the previous host as #2.                            |
-| !setqueuepos / !sqp \<name\> \<pos\> | Sets a new queue position for the player. Queue position 0 is host.                         |
-| !ban \<name\> \<time-days\>   | Ban a user from being host in all lobbies.                                                         |
-| !pban \<name\> \<time-days\>  | Ban a user from playing in all lobbies.                                                            |
-| !banmapset \<id\>             | Ban a mapset by id.                                                                                |
-| !addref / !addreferee           | Adds you as a match referee to use bancho tournament commands.                                     |
-| !teamsmode \<on/off\>         | Toggles team mode (TeamVs / HeadToHead) in the lobby.                                              |
-| !restart \<lobby_id\>         | Restarts the specified lobby instance.                                                             |
+| Command                              | Description                                                                                        |
+|--------------------------------------|----------------------------------------------------------------------------------------------------|
+| !forceskip / !fs                     | Will skip the current host, without any vote.                                                      |
+| !sethost / !sh \<name\>              | Sets a new host for the round, will also place the previous host as #2.                            |
+| !setqueuepos / !sqp \<name\> \<pos\> | Sets a new queue position for the player. Queue position 0 is host.                                |
+| !hostban / !hb \<osu_id\>            | Permanently bans a user (by osu! ID) from being host in all lobbies.                               |
+| !ban \<osu_id\>                      | Permanently bans a user (by osu! ID) from joining all lobbies.                                     |
+| !banmap [id] [reason]                | Bans a specific beatmap difficulty (defaults to current map if ID is omitted).                     |
+| !banmapset [id] [reason]             | Bans an entire beatmapset (defaults to current mapset if ID is omitted).                           |
+| !addref / !addreferee                | Adds you as a match referee to use bancho tournament commands.                                     |
+| !teamsmode \<on/off\>                | Toggles team mode (TeamVs / HeadToHead) in the lobby.                                              |
+| !restart \<lobby_id\>                | Restarts the specified lobby instance.                                                             |
 
 ### Debug Commands
 *Can be used by anyone*
