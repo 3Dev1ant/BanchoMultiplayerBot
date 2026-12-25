@@ -8,6 +8,7 @@ using BanchoMultiplayerBot.Interfaces;
 using BanchoMultiplayerBot.Osu;
 using BanchoMultiplayerBot.Providers;
 using BanchoMultiplayerBot.Utilities;
+using BanchoMultiplayerBot.Database.Repositories;
 using BanchoSharp.Multiplayer;
 using osu.NET;
 using osu.NET.Enums;
@@ -30,8 +31,28 @@ namespace BanchoMultiplayerBot.Behaviors
         public async Task OnMatchStarted()
         {
             Data.MatchStartTime = DateTime.UtcNow;
-            
+
             await ValidatePlayingMap();
+
+            // Если матч был отменён внутри ValidatePlayingMap, штраф не выдаём
+            if (!context.MultiplayerLobby.MatchInProgress)
+            {
+                return;
+            }
+
+            var hostName = context.MultiplayerLobby.Host?.Name;
+            if (!string.IsNullOrEmpty(hostName) && Config.EnableLongMapCooldown)
+            {
+                var hostKey = hostName.ToIrcNameFormat();
+                if (Data.LongMapRestrictedPlayers.Contains(hostKey))
+                {
+                    Data.LongMapRestrictedPlayers.Remove(hostKey);
+                }
+                else if (Data.BeatmapInfo.Length.TotalSeconds > Config.LongMapThresholdSeconds)
+                {
+                    Data.LongMapRestrictedPlayers.Add(hostKey);
+                }
+            }
         }
             
         [BanchoEvent(BanchoEventType.MatchFinished)]
@@ -54,6 +75,13 @@ namespace BanchoMultiplayerBot.Behaviors
             // psst, this allows the violation count to be bypassed by passing
             // the host to someone else, after which the bot will give back the host to the original host.
             Data.HostViolationCount = 0;
+			var hostName = context.MultiplayerLobby.Host?.Name;
+				if (Config.EnableLongMapCooldown &&
+					!string.IsNullOrEmpty(hostName) &&
+					Data.LongMapRestrictedPlayers.Contains(hostName.ToIrcNameFormat()))
+				{
+					context.SendMessage($"{hostName}, reminder: because you picked a long map last turn, your max map length for this turn is {TimeSpan.FromSeconds(Config.CooldownMaxMapLengthSeconds):mm\\:ss} (rejoining won't reset this).");
+				}
         }
 
         [BanchoEvent(BanchoEventType.MapChanged)]
@@ -111,6 +139,16 @@ namespace BanchoMultiplayerBot.Behaviors
                 var beatmapAttributes = beatmapAttributesResult.Value!;
                 var lobbyConfig = await context.Lobby.GetLobbyConfiguration();
                 var mapValidator = new MapValidator(context.Lobby, lobbyConfig, Config);
+				var currentHostName = context.MultiplayerLobby.Host?.Name;
+				if (Config.EnableLongMapCooldown &&
+					!string.IsNullOrEmpty(currentHostName) &&
+					Data.LongMapRestrictedPlayers.Contains(currentHostName.ToIrcNameFormat()) &&
+					beatmapInfo.TotalLength.TotalSeconds > Config.CooldownMaxMapLengthSeconds)
+				{
+					await ApplyBeatmap(Data.BeatmapFallbackId);
+					context.SendMessage($"You picked a long map last turn! For this turn, your max map length is {TimeSpan.FromSeconds(Config.CooldownMaxMapLengthSeconds):mm\\:ss} — rejoining won't reset this (or use !skip to pass your turn).");
+					return;
+				}
                 var mapValidationResult = await mapValidator.ValidateBeatmap(beatmapAttributes, beatmapInfo);
 
                 // Special case for double-time, we want to check if
@@ -214,9 +252,17 @@ namespace BanchoMultiplayerBot.Behaviors
                     context.SendMessage($"Please only pick beatmaps from the game mode {modeName}.");
                     break;
                 case MapValidator.MapStatus.Banned:
-                    context.SendMessage(beatmapSet?.Title != null
-                        ? $"The selected beatmap ({beatmapSet.Title}) is not allowed."
-                        : "The selected beatmap is not allowed.");
+                    await using (var mapBanRepository = new MapBanRepository())
+                    {
+                        var ban = await mapBanRepository.GetMapBan(beatmapModel.SetId, beatmapModel.Id);
+                        var mapTitle = beatmapSet?.Title != null
+                            ? $"The selected beatmap ({beatmapSet.Title}) is not allowed."
+                            : "The selected beatmap is not allowed.";
+
+                        context.SendMessage(!string.IsNullOrWhiteSpace(ban?.Reason)
+                            ? $"{mapTitle} Reason: {ban.Reason}"
+                            : mapTitle);
+                    }
                     break;
                 case MapValidator.MapStatus.Removed:
                     context.SendMessage("The selected beatmap has been removed from the osu! website");
@@ -295,11 +341,32 @@ namespace BanchoMultiplayerBot.Behaviors
         {
             var beatmapInfo = Data.BeatmapInfo;
             var starRatingRounded = Math.Round(difficultyAttributes.DifficultyRating, 2);
-            var beatmapSet = beatmapModel.Set;
+            var beatmapSet = beatmapModel.Set as BeatmapSetExtended;
+			var statusText = beatmapSet?.RankedDate.HasValue == true
+				? $"{beatmapModel.Status} ({beatmapSet.RankedDate.Value.Year})"
+				: beatmapModel.Status.ToString();
+
+			var mappedText = string.Empty;
+			if (beatmapSet?.SubmittedDate.HasValue == true)
+			{
+				var submitYear = beatmapSet.SubmittedDate.Value.Year;
+				var updateYear = beatmapSet.LastUpdated.Year;
+				mappedText = submitYear == updateYear
+					? $" | Mapped: {submitYear}"
+					: $" | Mapped: {submitYear}-{updateYear}";
+			}
             
             context.SendMessage($"[https://osu.ppy.sh/b/{beatmapInfo.Id} {beatmapSet?.Artist} - {beatmapSet?.Title} [{beatmapModel.Version}]] - ([https://beatconnect.io/b/{beatmapInfo.SetId} BeatConnect Mirror] - [https://osu.direct/d/{beatmapInfo.SetId} osu.direct Mirror] - [https://catboy.best/d/{beatmapInfo.SetId} Mino Mirror])");
-            context.SendMessage($"(Star Rating: {starRatingRounded:.0#} | {beatmapModel.Status.ToString()} | Length: {beatmapInfo.Length:mm\\:ss} | BPM: {beatmapModel.BPM})");
-
+			var currentHost = context.MultiplayerLobby.Host?.Name;
+				if (Config.EnableLongMapCooldown &&
+					!string.IsNullOrEmpty(currentHost) &&
+					!Data.LongMapRestrictedPlayers.Contains(currentHost.ToIrcNameFormat()) &&
+					beatmapInfo.Length.TotalSeconds > Config.LongMapThresholdSeconds)
+				{
+					context.SendMessage($"Note: {currentHost} picked a long map (> {TimeSpan.FromSeconds(Config.LongMapThresholdSeconds):mm\\:ss}). Next turn max length will be {TimeSpan.FromSeconds(Config.CooldownMaxMapLengthSeconds):mm\\:ss} (rejoining won't reset this).");
+				}
+            context.SendMessage($"(Star Rating: {starRatingRounded:.0#} | {statusText}{mappedText} | Length: {beatmapInfo.Length:mm\\:ss} | BPM: {beatmapModel.BPM})");
+			
             // If the bot has a performance point calculator, we can calculate the performance points for the beatmap.
             if (context.Lobby.Bot.PerformancePointService is { IsAvailable: true })
             {

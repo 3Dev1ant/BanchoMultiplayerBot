@@ -25,13 +25,13 @@ public class HealthMonitorBehavior(BehaviorEventContext context) : IBehavior, IB
     [BotEvent(BotEventType.TimerElapsed, "HealthMonitorTimer")]
     public void OnHealthMonitorTimerElapsed()
     {
-        if ((DateTime.UtcNow - Data.LastEventTime).TotalHours > 2 &&
+        if ((DateTime.UtcNow - Data.LastEventTime).TotalMinutes > 30 &&
             (context.Lobby.Health == LobbyHealth.Ok || context.Lobby.Health == LobbyHealth.Idle))
         {
-            Log.Warning("HealthMonitorBehavior: No events have been received in the past hour, assuming lobby is dead.");
-            
+            Log.Warning("HealthMonitorBehavior: No events have been received in the past 30 minutes, assuming lobby is dead.");
+
             context.Lobby.Health = LobbyHealth.EventTimeoutReached;
-            context.Lobby.Bot.NotificationManager.Notify("Health Monitor", $"No events have been received in the past hour, assuming lobby #{context.Lobby.LobbyConfigurationId} is dead.");
+            context.Lobby.Bot.NotificationManager.Notify("Health Monitor", $"No events have been received in the past 30 minutes, assuming lobby #{context.Lobby.LobbyConfigurationId} is dead.");
             
             var lobby = context.Lobby;
             

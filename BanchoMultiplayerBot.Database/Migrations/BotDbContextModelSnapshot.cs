@@ -18,7 +18,7 @@ namespace BanchoMultiplayerBot.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.8")
+                .HasAnnotation("ProductVersion", "9.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -107,13 +107,13 @@ namespace BanchoMultiplayerBot.Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string[]>("Behaviours")
+                    b.PrimitiveCollection<string[]>("Behaviours")
                         .HasColumnType("text[]");
 
                     b.Property<int?>("Mode")
                         .HasColumnType("integer");
 
-                    b.Property<string[]>("Mods")
+                    b.PrimitiveCollection<string[]>("Mods")
                         .HasColumnType("text[]");
 
                     b.Property<string>("Name")
@@ -214,7 +214,7 @@ namespace BanchoMultiplayerBot.Database.Migrations
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<List<string>>("Votes")
+                    b.PrimitiveCollection<List<string>>("Votes")
                         .IsRequired()
                         .HasColumnType("text[]");
 
@@ -236,6 +236,9 @@ namespace BanchoMultiplayerBot.Database.Migrations
 
                     b.Property<int?>("BeatmapSetId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -340,13 +343,13 @@ namespace BanchoMultiplayerBot.Database.Migrations
                     b.Property<int>("Mods")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Rank")
-                        .HasColumnType("integer");
-
                     b.Property<long?>("OsuScoreId")
                         .HasColumnType("bigint");
 
                     b.Property<int?>("PlayerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Rank")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("Time")

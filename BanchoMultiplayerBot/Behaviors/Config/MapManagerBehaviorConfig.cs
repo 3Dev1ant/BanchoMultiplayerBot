@@ -16,4 +16,9 @@ public class MapManagerBehaviorConfig
     public int MaximumHostViolations { get; set; } = 3;
 
     public bool AllowDoubleTime { get; set; } = true;
+	
+	public bool EnableLongMapCooldown { get; set; } = true;
+	public int LongMapThresholdSeconds { get; set; } = 299; // 04:59
+	public int CooldownMaxMapLengthSeconds { get; set; } = 179; // 02:59
+
 }

@@ -13,9 +13,9 @@ public class BanCommand : IPlayerCommand
 
     public bool Administrator => true;
 
-    public int MinimumArguments => 2;
+    public int MinimumArguments => 1;
 
-    public string? Usage => "!ban <player_name> <time> <reason>";
+    public string? Usage => "!ban <osu_id>"	;
 
     // Handled by the behavior
     public Task ExecuteAsync(CommandEventContext context) => Task.CompletedTask;

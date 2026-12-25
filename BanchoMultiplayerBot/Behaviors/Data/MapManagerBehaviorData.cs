@@ -43,4 +43,6 @@ public class MapManagerBehaviorData
     /// A list of player names to send the match finish message to
     /// </summary>
     public List<string> MatchFinishMessageSubscribers { get; set; } = [];
+	
+	public List<string> LongMapRestrictedPlayers { get; set; } = [];
 }
