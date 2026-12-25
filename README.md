@@ -140,6 +140,13 @@ Requires [Rust](https://rustup.rs) installed:
 cd ..
 git clone https://github.com/matte-ek/performance-points-service
 cd performance-points-service
+```
+To use the latest PP calculation algorithm, open Cargo.toml inside `performance-points-service\` and update rosu-pp under [dependencies] to:
+```toml
+rosu-pp = { git = "https://github.com/MaxOhn/rosu-pp", branch = "pp-update" }
+```
+Then build and copy the executable:
+```powershell
 cargo build --release
 Copy-Item ".\target\release\performance-points-service.exe" "..\BanchoMultiplayerBot\ReleaseBuild\performance-points-service.exe"
 ```
