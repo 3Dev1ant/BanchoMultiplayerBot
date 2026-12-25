@@ -12,3 +12,5 @@ appsettings.json
 log*.txt
 BanchoMultiplayerBot.Host.Console/Program.cs
 BanchoMultiplayerBot.Host.WebApi/cache
+resume.txt
+whattodo.txt
